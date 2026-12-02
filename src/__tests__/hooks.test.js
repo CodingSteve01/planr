@@ -15,6 +15,7 @@ describe('the guardrails', () => {
     expect(HOOKS['pre-commit']).toContain('eslint');
     expect(HOOKS['pre-commit']).toContain('prettier --check');
     expect(HOOKS['pre-commit']).toContain('check-private.mjs --staged');
+    expect(HOOKS['commit-msg']).toContain('commitlint --edit');
     expect(HOOKS['commit-msg']).toContain('check-private.mjs --message');
   });
 
@@ -23,14 +24,15 @@ describe('the guardrails', () => {
   });
 
   it('every step of `npm run quality` is a script that exists, and CI runs each of them', () => {
-    const steps = pkg.scripts.quality.split('&&').map(s => s.trim().replace(/^npm run /, ''));
-    expect(steps).toEqual(['format:check', 'lint', 'dup', 'deadcode', 'version:check', 'security', 'private']);
+    expect(pkg.scripts.quality).toBe('node scripts/quality-gate.mjs');
+    const gate = readFileSync(new URL('../../scripts/quality-gate.mjs', import.meta.url), 'utf8');
+    const steps = [...gate.matchAll(/run: \['([^']+)'\]/g)].map(m => m[1]);
+    expect(steps).toEqual(['format:check', 'lint', 'dup', 'deadcode', 'version:check', 'security', 'private', 'test:coverage']);
     for (const step of steps) expect(pkg.scripts[step], step).toBeTruthy();
     // The private word list is the owner's and is not on the CI machine.
     // As a step of its own, not as part of another command or a comment.
     const runs = [...ci.matchAll(/^\s*-?\s*run:\s*(.+)$/gm)].map(m => m[1].trim());
     for (const step of steps.filter(s => s !== 'private')) expect(runs, step).toContain(`npm run ${step}`);
-    expect(runs).toContain('npm run test:coverage');
   });
 
   it('no workflow uses an action by a tag that can be moved', () => {

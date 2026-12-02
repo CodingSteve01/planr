@@ -117,6 +117,10 @@ See [obsidian-plugin.md](obsidian-plugin.md) for what the plugin has to do to
 the app's two host assumptions ("I own the page", "files come from the File
 System Access API") and why `src/` stays otherwise untouched.
 
+## Layers
+
+Which folder may import which is enforced by lint (`eslint.architecture.js`), see [quality.md](quality.md#layers).
+
 ## State flow
 
 Top-level in `App.jsx`:

@@ -1,7 +1,7 @@
 {
   "name": "planr",
   "private": true,
-  "version": "1.7.35",
+  "version": "1.7.36",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -22,7 +22,7 @@
     "deadcode": "knip --no-progress --include files,dependencies,unlisted,binaries,unresolved",
     "deadcode:exports": "knip --no-progress --include exports,types",
     "private": "node scripts/check-private.mjs",
-    "quality": "npm run format:check && npm run lint && npm run dup && npm run deadcode && npm run version:check && npm run security && npm run private",
+    "quality": "node scripts/quality-gate.mjs",
     "security": "node scripts/security.mjs",
     "hooks": "node scripts/install-hooks.mjs",
     "prepare": "node scripts/install-hooks.mjs --quiet",
@@ -39,6 +39,8 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
     "@eslint/js": "^10.0.1",
     "@fontsource/instrument-serif": "^5.3.0",
     "@playwright/test": "^1.65.1",

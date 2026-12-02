@@ -21,6 +21,7 @@
 import js from '@eslint/js';
 import globals from 'globals';
 import reactHooks from 'eslint-plugin-react-hooks';
+import { architecture } from './eslint.architecture.js';
 
 export default [
   {
@@ -89,6 +90,7 @@ export default [
     ignores: ['**/__tests__/**', 'src/i18n.jsx'],
     rules: { 'max-lines-per-function': ['error', { max: 200, skipBlankLines: true, skipComments: true, IIFEs: false }] },
   },
+  ...architecture,
   {
     // The dictionary: one object literal, where the only thing that can go
     // wrong is the same key twice.
