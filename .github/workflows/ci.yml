@@ -6,6 +6,7 @@
 #             the three version files in step
 #   test      the whole suite, with the coverage floor
 #   build     the web app and the Obsidian plugin both build
+#   pr-title  the pull request title is a Conventional Commit (commitlint.config.js)
 #   audit     no known high or critical vulnerability in what ships
 #   security  the repository's own semgrep rules (semgrep/): no finding.
 #             semgrep's registry rules run beside them as advice; they
@@ -111,3 +112,17 @@ jobs:
       - name: Registry rules, as advice
         continue-on-error: true
         run: npm run security:advice
+
+  pr-title:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --ignore-scripts
+      - name: The title is a Conventional Commit
+        # The title reaches the shell as an environment variable, never pasted into the script.
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: printf '%s\n' "$PR_TITLE" | npx --no-install commitlint

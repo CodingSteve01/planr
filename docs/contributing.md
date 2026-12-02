@@ -50,7 +50,7 @@ Recent project convention (`git log` shows the shape):
 feat: Enhance file synchronization handling and improve GanttView performance with useMemo
 ```
 
-Prefix: `feat:`, `fix:`, `refactor:`, `docs:`, `style:` — conventional commits style.
+Prefix: `feat:`, `fix:`, `refactor:`, `docs:`, `style:` — conventional commits style, checked by commitlint on every commit and on the pull request title.
 
 ## Testing philosophy
 

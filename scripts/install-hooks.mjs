@@ -6,7 +6,8 @@
 //
 //   pre-commit   the staged files are formatted and lint, and hold no
 //                private term
-//   commit-msg   the private-terms check on the message
+//   commit-msg   commitlint (Conventional Commits) and the private-terms check
+//                on the message
 //   pre-push     `npm run quality` (lint, duplicates, dead code, versions,
 //                semgrep, private terms)
 //
@@ -36,7 +37,7 @@ if ! git diff --cached --quiet --diff-filter=ACMR -- '*.js' '*.jsx' '*.mjs'; the
   git diff --cached --name-only -z --diff-filter=ACMR -- '*.js' '*.jsx' '*.mjs' | xargs -0 npx --no-install eslint --no-warn-ignored || exit 1
 fi
 node scripts/check-private.mjs --staged || exit 1`,
-  'commit-msg': 'node scripts/check-private.mjs --message "$1" || exit 1',
+  'commit-msg': 'npx --no-install commitlint --edit "$1" || exit 1\nnode scripts/check-private.mjs --message "$1" || exit 1',
   'pre-push': 'npm run --silent quality || exit 1',
 };
 

@@ -5,8 +5,16 @@ everything that does not need the test suite:
 
 ```bash
 npm run quality        # format, lint, duplicates, dead code, versions, semgrep, private terms
-npm run test:coverage  # the suite, with the coverage floor
+npm run quality -- --tests   # the same, plus the suite with the coverage floor
+npm run test:coverage  # the suite on its own
 ```
+
+`npm run quality` is `scripts/quality-gate.mjs`. Every check runs even when an
+earlier one fails, each writes to its own log, and the output is one line per
+check (`PASS|name`, `FAIL|name|first error`, `SKIP|name|reason`) and a final
+`GATE|PASS` or `GATE|FAIL`. `--json` prints that as one object; `--strict`
+(also on when `CI` is set) turns a missing tool (semgrep) from a skip into a
+failure.
 
 `.github/workflows/ci.yml` runs the same on every pull request and on `main`.
 
@@ -70,6 +78,26 @@ tests too; the size limits do not, because a `describe` block is one long
 function by nature. `src/i18n.jsx` and the embedded fonts are exempt from the
 size limits: one is a dictionary, the other is data.
 
+## Layers
+
+`eslint.architecture.js` says which folder may import which (`src/utils` at the
+bottom; `shared`, `modals` and `views` do not import each other upward or
+sideways; `src/app` stays below the views; the Obsidian host goes through
+`App`). They are lint rules on the syntax tree, so `import`, `export … from`
+and `import()` are caught, with messages starting `Architecture:`. Tests are
+exempt. The violations that existed on the day are in the baseline like every
+other rule (mostly `buildMemberShortMap`, which lives in `App.jsx` and is used
+by views and a modal: move it to `src/utils`, prune the baseline).
+`eslintArchitecture.test.js` proves each rule fires and what is allowed passes.
+
+## Commit messages and pull request titles
+
+Commits and the pull request title are Conventional Commits (`fix(files): …`),
+checked by commitlint (`commitlint.config.js`) in the commit-msg hook and, for
+the title, in the `pr-title` CI job. Subject case is not checked, so German
+subjects pass. The version bump commit CI pushes onto a branch is not a
+`pr-title` concern: only the title is checked there.
+
 ## Before CI: the hooks
 
 `npm install` installs three git hooks (`scripts/install-hooks.mjs`, also
@@ -77,7 +105,7 @@ size limits: one is a dictionary, the other is data.
 
 - **pre-commit** checks that the staged files are formatted, lints them and
   checks them for private terms;
-- **commit-msg** checks the message for private terms;
+- **commit-msg** runs commitlint and checks the message for private terms;
 - **pre-push** runs `npm run quality`.
 
 A hook of the same name that was already there and is not ours is left alone
