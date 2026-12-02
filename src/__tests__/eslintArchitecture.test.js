@@ -44,6 +44,12 @@ describe('layer rules', () => {
     expect(await violations('obsidian/src/o.js', "import A from '../../src/App.jsx';\n")).toEqual([]);
   });
 
+  it('lets harmless paths through, also inside a layer', async () => {
+    expect(
+      await violations('src/components/views/V.jsx', "import X from './insights/X.jsx';\nimport S from '../shared/Tooltip.jsx';\n"),
+    ).toEqual([]);
+  });
+
   it('lets tests reach across layers', async () => {
     expect(await violations('src/utils/__tests__/t.test.js', "import A from '../../App.jsx';\n")).toEqual([]);
   });
