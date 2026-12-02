@@ -24,6 +24,11 @@ describe('layer rules', () => {
     expect(await violations('src/utils/x.js', "import { d } from './date.js';\nimport c from '../constants.js';\n")).toEqual([]);
   });
 
+  it('catches a layer anywhere in a relative path', async () => {
+    expect(await violations('src/components/views/V.jsx', "import M from '../../components/modals/NodeModal.jsx';\n")).toEqual([1]);
+    expect(await violations('src/utils/x.js', "import C from '../../src/components/shared/Tooltip.jsx';\n")).toEqual([1]);
+  });
+
   it('keeps views, modals and shared apart', async () => {
     expect(await violations('src/components/views/V.jsx', "import M from '../modals/NodeModal.jsx';\n")).toEqual([1]);
     expect(await violations('src/components/views/V.jsx', "import S from '../shared/Tooltip.jsx';\n")).toEqual([]);

@@ -9,7 +9,9 @@
 //   components/modals    no views, no app components, no src/app, no App
 //   components/views     no modals, no app components, no src/app, no App
 //   obsidian/src         no components, no src/app (it goes through App)
-const seg = names => `^\\.[./]*/(${names})(/|$)`;
+// A folder name anywhere in a relative path, so '../../components/modals/X' is caught as well as '../modals/X'.
+const seg = names => `^\\.\\.?/(.*/)?(${names})(/|$)`;
+// These are the only `no-restricted-syntax` rules for these folders: a later block for the same files would replace them (flat config).
 const rule = (name, files, pattern, message) => ({
   name: `architecture/${name}`,
   files,
