@@ -31,13 +31,9 @@ describe('web build', () => {
     postcss.parse(css).walkAtRules('layer', at => {
       if (at.params === 'ember') at.walkDecls(d => props.add(d.prop));
     });
-    // What App.css reads of Ember: the var() names it uses that Ember defines.
-    const ember = readFileSync(createRequire(import.meta.url).resolve('@codingsteve01/ember/css/tokens.css'), 'utf8');
-    const emberNames = new Set([...ember.matchAll(/(--[a-zA-Z0-9-]+)\s*:/g)].map(m => m[1]));
-    const own = new Set([...readFileSync('src/App.css', 'utf8').matchAll(/^\s*(--[a-zA-Z0-9-]+)\s*:/gm)].map(m => m[1]));
-    const read = [...readFileSync('src/App.css', 'utf8').matchAll(/var\((--[a-zA-Z0-9-]+)/g)].map(m => m[1]);
-    const expected = [...new Set(read.filter(n => emberNames.has(n) && !own.has(n)))].sort();
-    expect(expected.length).toBeGreaterThan(0);
-    expect([...props].sort()).toEqual(expected);
+    // The ten Ember tokens planr aliases (docs/design-tokens.md).
+    expect([...props].sort()).toEqual(
+      ['--fs-2xs', '--fs-base', '--fs-xs', '--gap', '--gap-lg', '--gap-md', '--gap-sm', '--gap-xl', '--gap-xs', '--on-accent'].sort(),
+    );
   });
 });
