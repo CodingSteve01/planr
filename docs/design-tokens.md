@@ -176,6 +176,8 @@ How it is wired, and why:
   Without it the plugin would set Ember's `--text-muted`, `--accent` and
   `color-scheme` on `.planr-view`, shadowing the vault theme's own for
   everything inside the view. What ships is the ten tokens above.
+  Consequence: only a stylesheet can read an Ember token; `var(--gap-xs)` in JSX
+  would be dropped, and `drawnControls.test.jsx` flags it as undefined.
 - Checked before and after, in both palettes at 1280, 900 and 768px, over every
   tab: the computed style of every element is identical (about 26,000 per
   combination; only the save indicator, which animates, varies from run to
