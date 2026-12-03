@@ -21,6 +21,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
+import { createRequire } from 'node:module';
 
 const read = rel => readFileSync(path.join(process.cwd(), rel), 'utf8');
 
@@ -68,9 +69,13 @@ describe('the palette', () => {
   // valid CSS and it fails quietly.
   it('defines every custom property the app asks for', () => {
     const css = read('src/App.css');
-    // The Ember tokens App.css imports (a build-time @import) count as defined.
-    const ember = read('node_modules/@codingsteve01/ember/css/tokens.css');
-    const defined = new Set([...(css + ember).matchAll(/(--[a-zA-Z0-9-]+)\s*:/g)].map(m => m[1]));
+    // The Ember tokens App.css imports are defined for stylesheets only: the
+    // build drops the ones no stylesheet reads (scripts/ember-tokens-only.mjs),
+    // so a JSX file asking for one directly would get nothing.
+    const ember = readFileSync(createRequire(import.meta.url).resolve('@codingsteve01/ember/css/tokens.css'), 'utf8');
+    const names = text => new Set([...text.matchAll(/(--[a-zA-Z0-9-]+)\s*:/g)].map(m => m[1]));
+    const defined = names(css);
+    const definedInCss = new Set([...defined, ...names(ember)]);
     const sources = readdirSync(path.join(process.cwd(), 'src'), { recursive: true })
       .filter(f => typeof f === 'string' && /\.(jsx?|css)$/.test(f) && !f.includes('__tests__'))
       .map(f => `src/${f}`);
@@ -80,7 +85,7 @@ describe('the palette', () => {
         .split('\n')
         .forEach((line, i) => {
           for (const m of line.matchAll(/var\((--[a-zA-Z0-9-]+)/g)) {
-            if (!defined.has(m[1])) missing.push(`${file}:${i + 1} ${m[1]}`);
+            if (!(file.endsWith('.css') ? definedInCss : defined).has(m[1])) missing.push(`${file}:${i + 1} ${m[1]}`);
           }
         });
     }

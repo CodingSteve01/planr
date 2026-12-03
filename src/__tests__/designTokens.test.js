@@ -9,12 +9,13 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync, statSync } from 'fs';
 import { join } from 'path';
+import { createRequire } from 'module';
 
 const ROOT = join(__dirname, '..', '..');
 const COMPONENTS_DIR = join(ROOT, 'src', 'components');
 const APP_JSX = join(ROOT, 'src', 'App.jsx');
 const APP_CSS = join(ROOT, 'src', 'App.css');
-const EMBER_TOKENS = join(ROOT, 'node_modules', '@codingsteve01', 'ember', 'css', 'tokens.css');
+const EMBER_TOKENS = createRequire(import.meta.url).resolve('@codingsteve01/ember/css/tokens.css');
 
 // hex literal (#abc, #aabbcc, #aabbccdd, ...) or rgb(/rgba( function call.
 const LITERAL_RE = /#[0-9a-f]{3,8}\b|rgba?\(/gi;
