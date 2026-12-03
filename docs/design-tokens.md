@@ -159,15 +159,16 @@ have no Ember counterpart. `designTokens.test.js` pins both lists: an alias must
 still resolve to the value it had before, and a deviation fails the day Ember
 converges, which is the cue to alias it.
 
-Why Ember and not Open Props or DTCG: Ember is the design system the other
-tools of this project family already share, so planr joining it means one
-vocabulary instead of a second one beside it. Ember is plain CSS custom
-properties in `css/tokens.css` (no DTCG JSON, no Open Props); it does not
-follow either standard. Open Props would be a different palette and scale, and
-a DTCG pipeline would need a build step and a transformer that Ember's own
-consumers do not use. Planr consumes the CSS as it is and aliases only
-identical values, so switching to a standard later costs the alias block, not
-the components.
+Why Ember and not Open Props, DTCG or Tailwind: Ember is the author's own
+design system, and its `PRINCIPLES.md` makes `css/tokens.css` the single source
+of colours, sizes and spacing, so aligning planr with it means one vocabulary
+instead of a second one. Ember is plain CSS custom properties; its package
+ships no DTCG JSON and no Tailwind theme, and it does not follow Open Props.
+Adopting one of those standards would mean a different scale (changing planr's
+look, which this change must not) or a transformer between Ember and the
+standard that Ember does not provide. Planr consumes the CSS as it is and
+aliases only identical values, so moving to a standard later costs the alias
+block, not the components.
 
 How it is wired, and why:
 
