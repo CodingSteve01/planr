@@ -17,6 +17,8 @@ import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import esbuild from 'esbuild';
+import postcss from 'postcss';
+import emberTokensOnly from '../scripts/ember-tokens-only.mjs';
 import { scopeCss } from './scope-css.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -88,7 +90,8 @@ const result = await esbuild.build({
 // esbuild writes the bundled CSS next to the JS. Scope it, append the
 // plugin's own rules, and ship it under the name Obsidian loads.
 const cssPath = path.join(outDir, 'main.css');
-const appCss = await readFile(cssPath, 'utf8');
+// Ember's tokens are inlined by esbuild like any @import; keep only the ones planr aliases.
+const appCss = (await postcss([emberTokensOnly()]).process(await readFile(cssPath, 'utf8'), { from: undefined })).css;
 const pluginCss = await readFile(path.join(here, 'src', 'obsidian.css'), 'utf8');
 await writeFile(path.join(outDir, 'styles.css'), `${scopeCss(appCss)}\n${pluginCss}`);
 await rm(cssPath);

@@ -71,6 +71,22 @@ describe('the built plugin', () => {
     expect(css).toMatch(/\.planr-view input\[type=checkbox\][^{]*\{[^}]*appearance:\s*auto/);
   });
 
+  // Ember's tokens are bundled in at build time, and only the ones planr
+  // aliases. Anything more would be inherited by everything inside the view and
+  // shadow the vault theme's own variables (Ember has its own --text-muted,
+  // --accent and color-scheme). And no new require() at load time.
+  it('carries the aliased Ember tokens and nothing else of Ember', () => {
+    const css = readFileSync(path.join(out, 'styles.css'), 'utf8');
+    const props = new Set();
+    postcss.parse(css).walkAtRules('layer', at => {
+      if (at.params === 'ember') at.walkDecls(d => props.add(d.prop));
+    });
+    expect([...props].sort()).toEqual(
+      ['--fs-2xs', '--fs-base', '--fs-xs', '--gap', '--gap-lg', '--gap-md', '--gap-sm', '--gap-xl', '--gap-xs', '--on-accent'].sort(),
+    );
+    expect(readFileSync(path.join(out, 'main.js'), 'utf8')).not.toContain('@codingsteve01/ember');
+  });
+
   // The neutral tokens follow the vault's theme. The rule has to survive the
   // build as written — appended after the scoped app palette, keyed to both
   // the vault's and Planr's theme — or the plugin quietly goes back to

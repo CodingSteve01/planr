@@ -1,3 +1,13 @@
+/* Ember's design tokens (@codingsteve01/ember, build-time only: the bundlers
+   inline this file, the Obsidian plugin gains no runtime dependency). They come
+   in a cascade layer, which loses against every unlayered rule whatever its
+   specificity — Ember's own --bg/--r/--z-overlay and its prefers-color-scheme
+   block therefore never reach planr's palette below — and
+   scripts/ember-tokens-only.mjs drops every Ember property nothing reads, so
+   neither the page nor a vault inherits more than planr aliases. planr keeps
+   its own token names; the ones whose value Ember carries too are aliases onto
+   it (docs/design-tokens.md § "Ember alias layer"). */
+@import '@codingsteve01/ember/css/tokens.css' layer(ember);
 :root{
   /* Dark palette — its own colours, not the light ones inverted. The ground
      is warm (#141310) rather than black or blue-grey, so it sits next to the
@@ -16,7 +26,7 @@
   --ac-soft:#1b2a38;
   /* The label on a filled accent (primary buttons, count pills). White here;
      a host with its own accent brings its own pairing (see the plugin). */
-  --on-ac:#fff;
+  --on-ac:var(--on-accent);
   /* State tokens — fixed meaning everywhere in the app, independent of what
      they're painted on (badge, bar, dot, ring, …): done=green, wip=amber,
      open=neutral grey, risk=red/overdue, archived=muted. See
@@ -57,9 +67,9 @@
      --bg3 themselves, and these three inherit that automatically. */
   --surf0:var(--bg);--surf1:var(--bg2);--surf2:var(--bg3);
   /* Spacing scale (px) — 4/8/12/16/24/32. Same in both palettes. */
-  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;
+  --s1:var(--gap-xs);--s2:var(--gap-sm);--s3:var(--gap);--s4:var(--gap-md);--s5:var(--gap-lg);--s6:var(--gap-xl);
   /* Type scale (px) — matches the sizes already in use across the app. Same in both palettes. */
-  --t10:10px;--t11:11px;--t12:12px;--t14:14px;--t20:20px;
+  --t10:10px;--t11:var(--fs-2xs);--t12:var(--fs-xs);--t14:var(--fs-base);--t20:20px;
   --r:7px;--r2:11px;
   /* Body and data in the platform's own UI face — SF Pro on a Mac, Segoe UI
      on Windows — the stack GitHub's Primer uses. It was IBM Plex, and at the
@@ -714,7 +724,7 @@ td[data-col="effort"] .tv-cell-edit{min-width:84px;}
   --bg:#fafaf8;--bg2:#ffffff;--bg3:#f1efea;--bg4:#e6e4de;--bg5:#d5d2ca;--bg-done:#e8f1ea;
   --b:#e6e4de;--b2:#d5d2ca;--b3:#b5b2aa;
   --tx:#1a1a18;--tx2:#4a4944;--tx3:#5c5a54;
-  --ac:#2b5c8a;--ac2:#1e4467;--ac-soft:#eaf0f6;--on-ac:#fff;
+  --ac:#2b5c8a;--ac2:#1e4467;--ac-soft:#eaf0f6;--on-ac:var(--on-accent);
   /* State tokens, light values — --gr/--am/--re alias these, same as dark block.
      These are darker than a designer picks by eye: amber especially, because
      an amber that looks right on white is around 3.3:1 and fails as label

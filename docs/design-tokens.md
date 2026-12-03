@@ -130,6 +130,61 @@ follow automatically, being aliases. The mapping, the mix percentages and why
 the theme's own muted/faint text colours are not used as-is are in
 [obsidian-plugin.md](obsidian-plugin.md#colours-come-from-the-vault-theme).
 
+## Ember alias layer
+
+Planr's tokens are being brought under the shared design tokens of
+`@codingsteve01/ember` (1.8), starting with the ones whose value is the same
+on both sides. **Planr keeps its own token names and its look does not move**:
+a planr token becomes an alias of an Ember token only where Ember carries the
+identical value; everywhere else it stays a literal.
+
+| Planr | Ember | Value |
+|---|---|---|
+| `--s1` … `--s6` | `--gap-xs`, `--gap-sm`, `--gap`, `--gap-md`, `--gap-lg`, `--gap-xl` | `4 / 8 / 12 / 16 / 24 / 32px` |
+| `--t11`, `--t12`, `--t14` | `--fs-2xs`, `--fs-xs`, `--fs-base` | `11 / 12 / 14px` |
+| `--on-ac` | `--on-accent` | white, both palettes |
+
+**Differences, kept at planr's value** (Ember's value in brackets; the
+colour ones are Ember's dark values, its light ones differ just as much):
+`--bg` (`#1a1918`), `--bg2` / `--bg3` (`--bg-card` `#252422`, `--bg-elev`
+`#2a2927`), `--b` / `--b2` (`--border` `#33312d`, `--border-strong` `#423f3a`),
+`--tx` / `--tx2` / `--tx3` (`--text` `#ece9e2`, `--text-muted` `#a29e94`,
+`--text-light` `#76726a`), `--ac` / `--ac2` (`--accent` `#d97757` terracotta,
+`--accent-hover` — planr's accent is blue), `--st-done` / `--st-wip` /
+`--st-risk` (`--success`, `--warning`, `--error`: planr's are tuned to the
+contrast bars above), `--r` / `--r2` (`8px` / `12px` against `7px` / `11px`),
+`--font` / `--mono` / `--font-display`, `--sh`, `--z-overlay` (`40` against
+`200`). `--t10`, `--t20`, `--surf*`, the confidence, scenario and diff tokens
+have no Ember counterpart. `designTokens.test.js` pins both lists: an alias must
+still resolve to the value it had before, and a deviation fails the day Ember
+converges, which is the cue to alias it.
+
+How it is wired, and why:
+
+- `src/App.css` starts with `@import '@codingsteve01/ember/css/tokens.css'
+  layer(ember);`. The bundlers (Vite for the web app, esbuild for the plugin)
+  inline it, so Ember is a **dev dependency only**: the Obsidian plugin ships
+  the same `main.js` as before and gains no runtime dependency.
+- knip does not follow a CSS `@import`, so `knip.json` lists the package under
+  `ignoreDependencies`; `designTokens.test.js` is what ties it to the stylesheet.
+- A cascade layer loses against every unlayered rule whatever the specificity.
+  Ember also uses the names `--bg`, `--r` and `--z-overlay`, and its
+  `prefers-color-scheme` block would flip `--bg` on a light OS with no
+  `data-theme`; in a layer none of that can win over planr's palette.
+- `scripts/ember-tokens-only.mjs` (a PostCSS pass in `vite.config.js` and
+  `obsidian/esbuild.config.mjs`) then drops every Ember property nothing reads.
+  Without it the plugin would set Ember's `--text-muted`, `--accent` and
+  `color-scheme` on `.planr-view`, shadowing the vault theme's own for
+  everything inside the view. What ships is the ten tokens above.
+- Checked before and after, in both palettes at 1280, 900 and 768px, over every
+  tab: the computed style of every element is identical (about 26,000 per
+  combination; only the save indicator, which animates, varies from run to
+  run), the page never scrolls sideways, and the plugin's `main.js` is
+  byte-identical.
+- Raising Ember: `npm install -D @codingsteve01/ember@<version>`, then
+  `npx vitest run src/__tests__/designTokens.test.js`. A red alias test means
+  the new release moved a value planr relied on.
+
 ## Mapping rules applied
 
 1. `--st-done` / `--st-wip` / `--st-risk` take the **exact** pre-existing

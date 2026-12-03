@@ -68,7 +68,9 @@ describe('the palette', () => {
   // valid CSS and it fails quietly.
   it('defines every custom property the app asks for', () => {
     const css = read('src/App.css');
-    const defined = new Set([...css.matchAll(/(--[a-zA-Z0-9-]+)\s*:/g)].map(m => m[1]));
+    // The Ember tokens App.css imports (a build-time @import) count as defined.
+    const ember = read('node_modules/@codingsteve01/ember/css/tokens.css');
+    const defined = new Set([...(css + ember).matchAll(/(--[a-zA-Z0-9-]+)\s*:/g)].map(m => m[1]));
     const sources = readdirSync(path.join(process.cwd(), 'src'), { recursive: true })
       .filter(f => typeof f === 'string' && /\.(jsx?|css)$/.test(f) && !f.includes('__tests__'))
       .map(f => `src/${f}`);
