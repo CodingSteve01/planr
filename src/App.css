@@ -1,12 +1,4 @@
-/* Ember's design tokens (@codingsteve01/ember, build-time only: the bundlers
-   inline this file, the Obsidian plugin gains no runtime dependency). They come
-   in a cascade layer, which loses against every unlayered rule whatever its
-   specificity — Ember's own --bg/--r/--z-overlay and its prefers-color-scheme
-   block therefore never reach planr's palette below — and
-   scripts/ember-tokens-only.mjs drops every Ember property nothing reads, so
-   neither the page nor a vault inherits more than planr aliases. planr keeps
-   its own token names; the ones whose value Ember carries too are aliases onto
-   it (docs/design-tokens.md § "Ember alias layer"). */
+/* Ember tokens, layered and pruned at build time: docs/design-tokens.md § "Ember alias layer". */
 @import '@codingsteve01/ember/css/tokens.css' layer(ember);
 :root{
   /* Dark palette — its own colours, not the light ones inverted. The ground

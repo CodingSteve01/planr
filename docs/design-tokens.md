@@ -159,6 +159,16 @@ have no Ember counterpart. `designTokens.test.js` pins both lists: an alias must
 still resolve to the value it had before, and a deviation fails the day Ember
 converges, which is the cue to alias it.
 
+Why Ember and not Open Props or DTCG: Ember is the design system the other
+tools of this project family already share, so planr joining it means one
+vocabulary instead of a second one beside it. Ember is plain CSS custom
+properties in `css/tokens.css` (no DTCG JSON, no Open Props); it does not
+follow either standard. Open Props would be a different palette and scale, and
+a DTCG pipeline would need a build step and a transformer that Ember's own
+consumers do not use. Planr consumes the CSS as it is and aliases only
+identical values, so switching to a standard later costs the alias block, not
+the components.
+
 How it is wired, and why:
 
 - `src/App.css` starts with `@import '@codingsteve01/ember/css/tokens.css'
@@ -178,11 +188,6 @@ How it is wired, and why:
   everything inside the view. What ships is the ten tokens above.
   Consequence: only a stylesheet can read an Ember token; `var(--gap-xs)` in JSX
   would be dropped, and `drawnControls.test.jsx` flags it as undefined.
-- Checked before and after, in both palettes at 1280, 900 and 768px, over every
-  tab: the computed style of every element is identical (about 26,000 per
-  combination; only the save indicator, which animates, varies from run to
-  run), the page never scrolls sideways, and the plugin's `main.js` is
-  byte-identical.
 - Raising Ember: `npm install -D @codingsteve01/ember@<version>`, then
   `npx vitest run src/__tests__/designTokens.test.js`. A red alias test means
   the new release moved a value planr relied on.

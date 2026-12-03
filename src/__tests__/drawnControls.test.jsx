@@ -69,9 +69,10 @@ describe('the palette', () => {
   // valid CSS and it fails quietly.
   it('defines every custom property the app asks for', () => {
     const css = read('src/App.css');
-    // The Ember tokens App.css imports are defined for stylesheets only: the
-    // build drops the ones no stylesheet reads (scripts/ember-tokens-only.mjs),
-    // so a JSX file asking for one directly would get nothing.
+    // The Ember tokens count as defined for src/App.css only: it is the one
+    // file that imports Ember, and the build prunes per file and drops the
+    // tokens nothing in it reads (scripts/ember-tokens-only.mjs), so any other
+    // file asking for one would get nothing.
     const ember = readFileSync(createRequire(import.meta.url).resolve('@codingsteve01/ember/css/tokens.css'), 'utf8');
     const names = text => new Set([...text.matchAll(/(--[a-zA-Z0-9-]+)\s*:/g)].map(m => m[1]));
     const defined = names(css);
@@ -85,7 +86,7 @@ describe('the palette', () => {
         .split('\n')
         .forEach((line, i) => {
           for (const m of line.matchAll(/var\((--[a-zA-Z0-9-]+)/g)) {
-            if (!(file.endsWith('.css') ? definedInCss : defined).has(m[1])) missing.push(`${file}:${i + 1} ${m[1]}`);
+            if (!(file === 'src/App.css' ? definedInCss : defined).has(m[1])) missing.push(`${file}:${i + 1} ${m[1]}`);
           }
         });
     }
