@@ -34,7 +34,7 @@
   "dependencies": {
     "@turbodocx/html-to-docx": "^1.23.3",
     "buffer": "^6.0.3",
-    "pdfmake": "^0.3.15",
+    "pdfmake": "^0.3.16",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
